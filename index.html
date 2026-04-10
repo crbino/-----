@@ -1,0 +1,2650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Mastery</title>
+<style>
+/* ═══════════════════════════════════════════
+   CSS RESET & ROOT VARIABLES
+   ═══════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --bg: #FFFFFF;
+  --bg-warm: #F7F7F9;
+  --bg-card: #FFFFFF;
+  --bg-glass: rgba(255,255,255,0.85);
+  --text: #1B1B3A;
+  --text-secondary: #5A5A7A;
+  --text-muted: #9999B0;
+  --accent: #F26B3A;
+  --accent-soft: #F0648F;
+  --accent-glow: rgba(242,107,58,0.20);
+  --gradient: linear-gradient(135deg, #F26B3A, #F0648F);
+  --gradient-text: linear-gradient(135deg, #F26B3A, #E8437A);
+  --border: rgba(27,27,58,0.08);
+  --shadow-sm: 0 2px 8px rgba(27,27,58,0.04);
+  --shadow-md: 0 8px 32px rgba(27,27,58,0.07);
+  --shadow-lg: 0 20px 60px rgba(27,27,58,0.10);
+  --shadow-glow: 0 0 40px rgba(242,107,58,0.12);
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --font-display: 'Inter', -apple-system, sans-serif;
+  --font-body: 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --transition: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* level colors */
+  --lvl-1: #7C6CF0;
+  --lvl-2: #2ECC94;
+  --lvl-3: #F26B3A;
+  --lvl-4: #F0C63A;
+  --lvl-5: #E8437A;
+  --lvl-6: #7C6CF0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   AMBIENT BACKGROUND CANVAS
+   ═══════════════════════════════════════════ */
+#ambient-bg {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* Grain overlay */
+body::after {
+  content: '';
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+}
+
+/* ═══════════════════════════════════════════
+   LOFI PLAYER
+   ═══════════════════════════════════════════ */
+.lofi-toggle {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--border);
+  padding: 10px 18px 10px 14px;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.4s var(--transition);
+  box-shadow: var(--shadow-md);
+  user-select: none;
+}
+.lofi-toggle:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+.lofi-toggle.playing {
+  border-color: var(--accent-soft);
+  box-shadow: var(--shadow-glow);
+}
+.lofi-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.4s var(--transition);
+  position: relative;
+}
+.lofi-toggle.playing .lofi-icon {
+  animation: lofiPulse 2s ease-in-out infinite;
+}
+@keyframes lofiPulse {
+  0%, 100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: 0 0 0 10px transparent; }
+}
+.lofi-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+.lofi-bar {
+  width: 3px;
+  background: white;
+  border-radius: 3px;
+  transition: height 0.3s;
+}
+.lofi-toggle:not(.playing) .lofi-bar { height: 3px !important; }
+.lofi-toggle.playing .lofi-bar:nth-child(1) { animation: eqBar 0.8s ease-in-out infinite; }
+.lofi-toggle.playing .lofi-bar:nth-child(2) { animation: eqBar 0.6s ease-in-out infinite 0.1s; }
+.lofi-toggle.playing .lofi-bar:nth-child(3) { animation: eqBar 0.7s ease-in-out infinite 0.2s; }
+.lofi-toggle.playing .lofi-bar:nth-child(4) { animation: eqBar 0.5s ease-in-out infinite 0.3s; }
+@keyframes eqBar {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+.lofi-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  letter-spacing: 0.02em;
+}
+.lofi-vol {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+  opacity: 0;
+  width: 0;
+  overflow: hidden;
+  transition: all 0.4s var(--transition);
+}
+.lofi-toggle.playing .lofi-vol {
+  opacity: 1;
+  width: 80px;
+}
+.lofi-vol input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 60px;
+  height: 3px;
+  background: var(--border);
+  border-radius: 3px;
+  outline: none;
+}
+.lofi-vol input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL PROGRESS
+   ═══════════════════════════════════════════ */
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: var(--gradient);
+  z-index: 9999;
+  transition: width 0.1s linear;
+  border-radius: 0 3px 3px 0;
+}
+
+/* ═══════════════════════════════════════════
+   MAIN CONTAINER
+   ═══════════════════════════════════════════ */
+.app-container {
+  position: relative;
+  z-index: 2;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  transition: all 0.4s var(--transition);
+}
+.nav.scrolled {
+  padding: 12px 40px;
+  box-shadow: var(--shadow-sm);
+}
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  letter-spacing: -0.02em;
+  transition: opacity 0.3s;
+}
+.nav-brand:hover { opacity: 0.7; }
+.nav-brand i {
+  font-style: normal;
+  font-weight: 700;
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.nav-links {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.nav-link {
+  padding: 8px 16px;
+  border-radius: 50px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  border: none;
+  background: none;
+  letter-spacing: 0.01em;
+}
+.nav-link:hover {
+  background: rgba(242,107,58,0.08);
+  color: var(--accent);
+}
+.nav-link.active {
+  background: var(--gradient);
+  color: white;
+}
+.nav-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: var(--bg-warm);
+  border-radius: 50px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.nav-progress-bar {
+  width: 60px;
+  height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.nav-progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 4px;
+  transition: width 0.6s var(--transition);
+}
+
+/* ═══════════════════════════════════════════
+   HERO / LANDING
+   ═══════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 40px 80px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-bg-shapes {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hero-shape {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(80px);
+  opacity: 0.3;
+  animation: floatShape 20s ease-in-out infinite;
+}
+.hero-shape:nth-child(1) {
+  width: 500px; height: 500px;
+  background: var(--accent-soft);
+  top: -10%; right: -5%;
+  animation-delay: 0s;
+}
+.hero-shape:nth-child(2) {
+  width: 400px; height: 400px;
+  background: var(--lvl-1);
+  bottom: -10%; left: -5%;
+  animation-delay: -7s;
+  opacity: 0.15;
+}
+.hero-shape:nth-child(3) {
+  width: 300px; height: 300px;
+  background: var(--lvl-2);
+  top: 40%; left: 50%;
+  animation-delay: -14s;
+  opacity: 0.1;
+}
+@keyframes floatShape {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(30px, -30px) scale(1.05); }
+  66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+.hero-pretitle {
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  margin-bottom: 20px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--transition) 0.2s forwards;
+}
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 24px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--transition) 0.4s forwards;
+}
+.hero-title i {
+  font-style: normal;
+  font-weight: 800;
+  background: var(--gradient-text);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+  max-width: 520px;
+  line-height: 1.8;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--transition) 0.6s forwards;
+}
+.hero-cta {
+  display: flex;
+  gap: 16px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--transition) 0.8s forwards;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 32px;
+  border-radius: 50px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.4s var(--transition);
+  border: none;
+  letter-spacing: 0.01em;
+}
+.btn-primary {
+  background: var(--gradient);
+  color: white;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 30px var(--accent-glow);
+}
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover {
+  background: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.hero-stats {
+  display: flex;
+  gap: 48px;
+  margin-top: 80px;
+  opacity: 0;
+  animation: fadeUp 0.8s var(--transition) 1s forwards;
+}
+.hero-stat {
+  text-align: center;
+}
+.hero-stat-value {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 700;
+  color: var(--text);
+}
+.hero-stat-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Water shimmer effect at bottom of hero */
+.hero-water {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 200px;
+  background: linear-gradient(to top, var(--bg-warm), transparent);
+  pointer-events: none;
+}
+.hero-water::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: -50%;
+  width: 200%;
+  height: 120px;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    rgba(242,107,58,0.03) 25%,
+    transparent 50%
+  );
+  animation: waterShimmer 8s linear infinite;
+}
+@keyframes waterShimmer {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* ═══════════════════════════════════════════
+   LEVELS OVERVIEW (Home page)
+   ═══════════════════════════════════════════ */
+.levels-section {
+  padding: 80px 40px 120px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 600;
+  margin-bottom: 48px;
+  letter-spacing: -0.02em;
+}
+
+.levels-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 24px;
+}
+.level-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 36px;
+  cursor: pointer;
+  transition: all 0.5s var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.level-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: var(--card-color);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.level-card:hover::before { opacity: 1; }
+.level-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: transparent;
+}
+.level-card-number {
+  font-family: var(--font-display);
+  font-size: 56px;
+  font-weight: 700;
+  color: var(--card-color);
+  opacity: 0.2;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.level-card-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+.level-card-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.level-card-subtitle {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+.level-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.level-card-meta span {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.level-card-progress {
+  margin-top: 20px;
+  height: 4px;
+  background: var(--bg-warm);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.level-card-progress-fill {
+  height: 100%;
+  background: var(--card-color);
+  border-radius: 4px;
+  transition: width 1s var(--transition);
+}
+
+/* ═══════════════════════════════════════════
+   COURSE VIEW
+   ═══════════════════════════════════════════ */
+.course-view {
+  display: none;
+  padding-top: 80px;
+  min-height: 100vh;
+}
+.course-view.active {
+  display: block;
+  animation: fadeIn 0.6s var(--transition);
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Course Header */
+.course-header {
+  padding: 60px 40px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+.course-back {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+.course-back:hover {
+  background: white;
+  transform: translateX(-3px);
+  box-shadow: var(--shadow-md);
+}
+.course-header-info { flex: 1; }
+.course-level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 50px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 16px;
+}
+.course-title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.course-subtitle {
+  font-size: 18px;
+  color: var(--text-secondary);
+}
+
+/* Course Layout — Sidebar + Content */
+.course-layout {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 40px 120px;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 40px;
+}
+
+/* Module Sidebar */
+.module-sidebar {
+  position: sticky;
+  top: 100px;
+  height: fit-content;
+}
+.module-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.module-item {
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  border: 1px solid transparent;
+}
+.module-item:hover {
+  background: var(--bg-card);
+}
+.module-item.active {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.module-item-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  line-height: 1.4;
+}
+.module-item-meta {
+  font-size: 12px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.module-item-check {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+.module-item-check.completed {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* Content Area */
+.content-area {
+  min-width: 0;
+}
+.content-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+  margin-bottom: 24px;
+  opacity: 0;
+  transform: translateY(16px);
+  animation: slideUpContent 0.5s var(--transition) forwards;
+}
+.content-section:nth-child(2) { animation-delay: 0.1s; }
+.content-section:nth-child(3) { animation-delay: 0.2s; }
+.content-section:nth-child(4) { animation-delay: 0.3s; }
+.content-section:nth-child(5) { animation-delay: 0.4s; }
+.content-section:nth-child(6) { animation-delay: 0.5s; }
+
+@keyframes slideUpContent {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.content-section-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.content-section-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  letter-spacing: -0.02em;
+}
+
+/* Content Typography */
+.content-body h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 32px 0 16px;
+  letter-spacing: -0.01em;
+}
+.content-body p {
+  margin-bottom: 16px;
+  color: var(--text);
+  font-size: 15px;
+}
+.content-body strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.content-body ul, .content-body ol {
+  margin: 12px 0 16px 24px;
+}
+.content-body li {
+  margin-bottom: 8px;
+  font-size: 15px;
+  color: var(--text);
+}
+.content-body code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--bg-warm);
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--accent);
+}
+
+/* Key Concept Box */
+.key-concept {
+  background: linear-gradient(135deg, rgba(242,107,58,0.05), rgba(240,100,143,0.03));
+  border: 1px solid rgba(242,107,58,0.12);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  padding: 32px;
+}
+.key-concept .content-section-label { color: var(--accent); }
+
+/* Diagram Box */
+.diagram-box {
+  background: var(--bg-warm);
+  border-radius: var(--radius-md);
+  padding: 32px;
+  margin: 16px 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 2;
+  white-space: pre-wrap;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* ═══════════════════════════════════════════
+   QUIZ STYLES
+   ═══════════════════════════════════════════ */
+.quiz-container {
+  background: linear-gradient(135deg, var(--bg-warm), var(--bg-card));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 48px;
+}
+.quiz-question {
+  margin-bottom: 32px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--border);
+}
+.quiz-question:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+.quiz-q-number {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.quiz-q-text {
+  font-size: 17px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+.quiz-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.quiz-option {
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  font-size: 14px;
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.quiz-option:hover {
+  border-color: var(--accent-soft);
+  background: white;
+}
+.quiz-option-letter {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--bg-warm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: all 0.3s;
+}
+.quiz-option.correct {
+  border-color: #5BA88C;
+  background: rgba(91,168,140,0.06);
+}
+.quiz-option.correct .quiz-option-letter {
+  background: #5BA88C;
+  color: white;
+}
+.quiz-option.incorrect {
+  border-color: #C75F5F;
+  background: rgba(199,95,95,0.06);
+}
+.quiz-option.incorrect .quiz-option-letter {
+  background: #C75F5F;
+  color: white;
+}
+.quiz-option.disabled {
+  pointer-events: none;
+  opacity: 0.6;
+}
+.quiz-option.correct.disabled { opacity: 1; }
+.quiz-explanation {
+  margin-top: 14px;
+  padding: 14px 18px;
+  background: rgba(91,168,140,0.08);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  display: none;
+  animation: fadeIn 0.4s var(--transition);
+}
+.quiz-explanation.show { display: block; }
+
+/* ═══════════════════════════════════════════
+   NAVIGATION BETWEEN MODULES
+   ═══════════════════════════════════════════ */
+.module-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+}
+.module-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  border-radius: 50px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  transition: all 0.3s var(--transition);
+  font-family: var(--font-body);
+}
+.module-nav-btn:hover {
+  background: white;
+  border-color: var(--accent-soft);
+  color: var(--accent);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+.module-nav-btn.primary {
+  background: var(--gradient);
+  color: white;
+  border-color: transparent;
+}
+.module-nav-btn.primary:hover {
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.module-nav-btn:disabled {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   MATCHING WIDGET
+   ═══════════════════════════════════════════ */
+.matching-widget {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.matching-col-title {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+.matching-item {
+  padding: 12px 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  margin-bottom: 8px;
+}
+.matching-item:hover {
+  border-color: var(--accent-soft);
+}
+.matching-item.selected {
+  border-color: var(--accent);
+  background: rgba(242,107,58,0.05);
+}
+.matching-item.matched {
+  border-color: #5BA88C;
+  background: rgba(91,168,140,0.06);
+  pointer-events: none;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .course-layout {
+    grid-template-columns: 1fr;
+  }
+  .module-sidebar {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 16px;
+  }
+  .module-list {
+    flex-direction: row;
+  }
+  .module-item {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .hero-stats { gap: 24px; flex-wrap: wrap; }
+  .levels-grid { grid-template-columns: 1fr; }
+  .nav { padding: 12px 20px; }
+  .content-section { padding: 28px; }
+  .course-header { padding: 40px 20px 20px; flex-direction: column; gap: 20px; }
+  .course-layout { padding: 0 20px 80px; }
+  .course-title { font-size: 32px; }
+}
+
+@media (max-width: 600px) {
+  .nav-links { display: none; }
+  .hero { padding: 100px 20px 60px; }
+  .levels-section { padding: 40px 20px 80px; }
+  .matching-widget { grid-template-columns: 1fr; }
+}
+
+/* ═══════════════════════════════════════════
+   PROMPT LAB
+   ═══════════════════════════════════════════ */
+.prompt-lab-page {
+  display: none;
+  padding-top: 80px;
+  min-height: 100vh;
+}
+.prompt-lab-page.active {
+  display: block;
+  animation: fadeIn 0.5s var(--transition);
+}
+
+/* Hero strip */
+.pl-hero {
+  padding: 60px 40px 48px;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+.pl-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  margin-bottom: 16px;
+}
+.pl-hero-title {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  margin-bottom: 14px;
+}
+.pl-hero-sub {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto 36px;
+  line-height: 1.7;
+}
+
+/* Challenge selector row */
+.pl-challenge-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.pl-challenge-pill {
+  padding: 8px 18px;
+  border-radius: 50px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+}
+.pl-challenge-pill:hover {
+  border-color: var(--accent-soft);
+  color: var(--accent);
+}
+.pl-challenge-pill.active {
+  background: var(--gradient);
+  border-color: transparent;
+  color: white;
+}
+.pl-challenge-pill.solved {
+  border-color: #5BA88C;
+  color: #5BA88C;
+  background: rgba(91,168,140,0.07);
+}
+.pl-challenge-pill.solved.active {
+  background: #5BA88C;
+  color: white;
+}
+
+/* Main game card */
+.pl-game {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 0 40px 100px;
+}
+.pl-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+
+/* Target Output panel */
+.pl-target {
+  padding: 36px 40px 32px;
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+.pl-target-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pl-target-label::after {
+  content: 'GOAL';
+  font-size: 10px;
+  background: rgba(242,107,58,0.10);
+  color: var(--accent);
+  padding: 2px 8px;
+  border-radius: 50px;
+}
+.pl-challenge-title {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.pl-challenge-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 20px;
+}
+.pl-output-box {
+  background: var(--bg-warm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre-wrap;
+  position: relative;
+}
+.pl-output-box::before {
+  content: 'AI Output';
+  position: absolute;
+  top: -11px;
+  left: 18px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-warm);
+  padding: 0 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.pl-concepts {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.pl-concept-tag {
+  font-size: 11px;
+  padding: 4px 11px;
+  border-radius: 50px;
+  background: rgba(242,107,58,0.08);
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+/* Input panel */
+.pl-input-panel {
+  padding: 32px 40px 36px;
+}
+.pl-input-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pl-char-count {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.pl-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  resize: vertical;
+  transition: border-color 0.3s;
+  outline: none;
+}
+.pl-textarea:focus { border-color: var(--accent-soft); }
+.pl-textarea::placeholder { color: var(--text-muted); }
+.pl-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  gap: 12px;
+}
+.pl-hint-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: color 0.3s;
+  padding: 0;
+}
+.pl-hint-btn:hover { color: var(--accent); }
+.pl-hint-box {
+  background: rgba(242,107,58,0.06);
+  border: 1px solid rgba(242,107,58,0.15);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-top: 12px;
+  display: none;
+  animation: fadeIn 0.3s var(--transition);
+  line-height: 1.6;
+}
+.pl-hint-box.show { display: block; }
+.pl-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  border-radius: 50px;
+  background: var(--gradient);
+  color: white;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+  box-shadow: 0 4px 16px var(--accent-glow);
+}
+.pl-submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px var(--accent-glow);
+}
+.pl-submit-btn:disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Results panel */
+.pl-results {
+  display: none;
+  padding: 0 40px 40px;
+  animation: fadeIn 0.5s var(--transition);
+}
+.pl-results.show { display: block; }
+
+.pl-score-row {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 28px 32px;
+  background: var(--bg-warm);
+  border-radius: var(--radius-md);
+  margin-bottom: 24px;
+  border: 1px solid var(--border);
+}
+.pl-score-ring-wrap {
+  position: relative;
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+}
+.pl-score-ring-wrap svg {
+  transform: rotate(-90deg);
+}
+.pl-score-ring-bg {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 6;
+}
+.pl-score-ring-fill {
+  fill: none;
+  stroke-width: 6;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1.2s var(--transition);
+}
+.pl-score-num {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pl-score-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1;
+}
+.pl-score-max {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.pl-rank-info { flex: 1; }
+.pl-rank-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+.pl-rank-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+}
+.pl-score-bar-row {
+  height: 6px;
+  background: var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 300px;
+}
+.pl-score-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 1.2s var(--transition);
+}
+
+/* Breakdown */
+.pl-breakdown {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.pl-breakdown-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  font-size: 13px;
+}
+.pl-breakdown-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+}
+.pl-breakdown-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+}
+.pl-breakdown-pts {
+  font-weight: 700;
+  font-size: 14px;
+}
+.pl-breakdown-item.hit .pl-breakdown-pts { color: #5BA88C; }
+.pl-breakdown-item.miss .pl-breakdown-pts { color: var(--text-muted); }
+.pl-breakdown-item.miss { opacity: 0.6; }
+
+/* Ideal prompt reveal */
+.pl-ideal {
+  background: linear-gradient(135deg, rgba(91,168,140,0.06), rgba(91,168,140,0.02));
+  border: 1px solid rgba(91,168,140,0.2);
+  border-radius: var(--radius-md);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+.pl-ideal-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: #5BA88C;
+  margin-bottom: 10px;
+}
+.pl-ideal-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+/* Feedback bullets */
+.pl-feedback-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+.pl-feedback-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.pl-feedback-icon { flex-shrink: 0; font-size: 15px; margin-top: 1px; }
+
+/* Next challenge */
+.pl-next-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.pl-retry-btn {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 22px;
+  border-radius: 50px;
+  background: var(--bg-warm);
+  border: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s var(--transition);
+}
+.pl-retry-btn:hover {
+  background: white;
+  color: var(--text);
+}
+
+/* Leaderboard / personal best strip */
+.pl-pb-strip {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 0 40px 32px;
+}
+.pl-pb-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 50px;
+  background: var(--bg-warm);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.pl-pb-score {
+  font-weight: 700;
+  color: var(--text);
+}
+
+/* ═══════════════════════════════════════════
+   UTILITY ANIMATIONS
+   ═══════════════════════════════════════════ */
+.fade-in-up {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: all 0.6s var(--transition);
+}
+.fade-in-up.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Smooth page transitions */
+.page-transition {
+  animation: pageSlide 0.5s var(--transition);
+}
+@keyframes pageSlide {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Completion celebration */
+@keyframes celebrate {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.celebrate { animation: celebrate 0.5s var(--transition); }
+</style>
+</head>
+<body>
+
+<!-- Ambient Background -->
+<canvas id="ambient-bg"></canvas>
+
+<!-- Scroll Progress -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- Navigation -->
+<nav class="nav" id="mainNav">
+  <div class="nav-brand" onclick="showHome()">AI <i>Mastery</i></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-link active" onclick="showHome()" data-page="home">Home</button>
+    <button class="nav-link" onclick="showLevelByNav('foundations')" data-page="foundations">Foundations</button>
+    <button class="nav-link" onclick="showLevelByNav('machineLearning')" data-page="machineLearning">ML</button>
+    <button class="nav-link" onclick="showLevelByNav('deepLearning')" data-page="deepLearning">Deep Learning</button>
+    <button class="nav-link" onclick="showLevelByNav('transformers')" data-page="transformers">Transformers</button>
+    <button class="nav-link" onclick="showLevelByNav('advanced')" data-page="advanced">Advanced</button>
+    <button class="nav-link" onclick="showLevelByNav('aiModels')" data-page="aiModels">AI Models</button>
+    <button class="nav-link" onclick="showPromptLab()" data-page="promptLab" style="border:1px solid var(--accent); color:var(--accent);">🎮 Prompt Lab</button>
+  </div>
+  <div class="nav-progress">
+    <span id="progressText">0%</span>
+    <div class="nav-progress-bar">
+      <div class="nav-progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════ HOME PAGE ═══════════════════ -->
+<div id="homePage" class="app-container">
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg-shapes">
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+      <div class="hero-shape"></div>
+    </div>
+
+    <div class="hero-pretitle">Your journey to mastery</div>
+    <h1 class="hero-title">Learn <i>AI</i><br>From Zero to Expert</h1>
+    <p class="hero-subtitle">A beautifully crafted, in-depth curriculum that takes you from the fundamentals of artificial intelligence to the cutting edge of the field.</p>
+    <div class="hero-cta">
+      <button class="btn btn-primary" onclick="startLearning()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Start Learning
+      </button>
+      <button class="btn btn-secondary" onclick="document.getElementById('levelsAnchor').scrollIntoView({behavior:'smooth'})">
+        Browse Levels
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 13l5 5 5-5M7 6l5 5 5-5"/></svg>
+      </button>
+    </div>
+
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-value">5</div>
+        <div class="hero-stat-label">Levels</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">18</div>
+        <div class="hero-stat-label">Modules</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">8+</div>
+        <div class="hero-stat-label">Hours of Content</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-value">50+</div>
+        <div class="hero-stat-label">Quiz Questions</div>
+      </div>
+    </div>
+
+    <div class="hero-water"></div>
+  </section>
+
+  <!-- Levels Grid -->
+  <div id="levelsAnchor"></div>
+  <section class="levels-section">
+    <div class="section-label">Curriculum</div>
+    <h2 class="section-title">Choose Your Level</h2>
+    <div class="levels-grid" id="levelsGrid"></div>
+  </section>
+</div>
+
+<!-- ═══════════════════ COURSE VIEW ═══════════════════ -->
+<div id="courseView" class="course-view">
+  <div class="course-header">
+    <button class="course-back" onclick="showHome()">
+      <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <div class="course-header-info">
+      <div class="course-level-badge" id="courseBadge"></div>
+      <h1 class="course-title" id="courseTitle"></h1>
+      <p class="course-subtitle" id="courseSubtitle"></p>
+    </div>
+  </div>
+  <div class="course-layout">
+    <aside class="module-sidebar">
+      <div class="module-list" id="moduleList"></div>
+    </aside>
+    <main class="content-area" id="contentArea"></main>
+  </div>
+</div>
+
+<!-- ═══════════════════ PROMPT LAB PAGE ═══════════════════ -->
+<div id="promptLabPage" class="prompt-lab-page">
+
+  <div class="pl-hero">
+    <div class="pl-hero-tag">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Interactive
+    </div>
+    <h1 class="pl-hero-title">Prompt <i style="font-family:var(--font-display);font-style:italic;color:var(--accent)">Lab</i></h1>
+    <p class="pl-hero-sub">You're shown what a well-crafted prompt produced. Write the prompt that would get there — and see how your technique scores.</p>
+    <div class="pl-challenge-row" id="plChallengeRow"></div>
+  </div>
+
+  <div class="pl-game">
+    <!-- Personal bests -->
+    <div class="pl-pb-strip" id="plPbStrip"></div>
+
+    <div class="pl-card">
+      <!-- Target output -->
+      <div class="pl-target">
+        <div class="pl-target-label">Target Output</div>
+        <div class="pl-challenge-title" id="plChallengeTitle"></div>
+        <div class="pl-challenge-desc" id="plChallengeDesc"></div>
+        <div class="pl-output-box" id="plOutputBox"></div>
+        <div class="pl-concepts" id="plConceptTags"></div>
+      </div>
+
+      <!-- Prompt input -->
+      <div class="pl-input-panel" id="plInputPanel">
+        <div class="pl-input-label">
+          Your Prompt
+          <span class="pl-char-count" id="plCharCount">0 chars</span>
+        </div>
+        <textarea class="pl-textarea" id="plTextarea" placeholder="Write your prompt here… Try to get an output as close to the target as possible." oninput="onPromptInput(this)"></textarea>
+        <div class="pl-hint-box" id="plHintBox"></div>
+        <div class="pl-actions">
+          <button class="pl-hint-btn" onclick="toggleHint()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Show hint
+          </button>
+          <button class="pl-submit-btn" id="plSubmitBtn" onclick="scorePrompt()">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            Score My Prompt
+          </button>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="pl-results" id="plResults">
+        <div class="pl-score-row">
+          <div class="pl-score-ring-wrap">
+            <svg viewBox="0 0 88 88" width="88" height="88">
+              <circle class="pl-score-ring-bg" cx="44" cy="44" r="38"/>
+              <circle class="pl-score-ring-fill" id="plScoreRing" cx="44" cy="44" r="38"
+                stroke-dasharray="239" stroke-dashoffset="239"/>
+            </svg>
+            <div class="pl-score-num">
+              <span class="pl-score-val" id="plScoreVal">0</span>
+              <span class="pl-score-max">/100</span>
+            </div>
+          </div>
+          <div class="pl-rank-info">
+            <div class="pl-rank-name" id="plRankName"></div>
+            <div class="pl-rank-sub" id="plRankSub"></div>
+            <div class="pl-score-bar-row">
+              <div class="pl-score-bar-fill" id="plScoreBar" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pl-breakdown" id="plBreakdown"></div>
+
+        <div class="pl-feedback-list" id="plFeedback"></div>
+
+        <div class="pl-ideal">
+          <div class="pl-ideal-label">✦ One example of an ideal prompt</div>
+          <div class="pl-ideal-text" id="plIdealPrompt"></div>
+        </div>
+
+        <div class="pl-next-row">
+          <button class="pl-retry-btn" onclick="retryChallenge()">
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            Try Again
+          </button>
+          <button class="btn btn-primary" id="plNextBtn" onclick="nextChallenge()">
+            Next Challenge
+            <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+<!-- Lofi Toggle -->
+<div class="lofi-toggle" id="lofiToggle" onclick="toggleLofi()">
+  <div class="lofi-icon">
+    <div class="lofi-bars">
+      <div class="lofi-bar" style="height:4px"></div>
+      <div class="lofi-bar" style="height:8px"></div>
+      <div class="lofi-bar" style="height:6px"></div>
+      <div class="lofi-bar" style="height:10px"></div>
+    </div>
+  </div>
+  <span class="lofi-label">lofi</span>
+  <div class="lofi-vol">
+    <input type="range" min="0" max="100" value="30" oninput="setLofiVolume(this.value)" onclick="event.stopPropagation()">
+  </div>
+</div>
+
+<!-- Audio element for lofi beats -->
+<audio id="lofiAudio" loop preload="none">
+  <!-- We'll use Web Audio API to generate ambient sound -->
+</audio>
+
+<!-- Load content data -->
+<script src="content.js"></script>
+<script src="promptlab.js"></script>
+
+<script>
+// ═══════════════════════════════════════════
+// APP STATE
+// ═══════════════════════════════════════════
+const state = {
+  currentPage: 'home',
+  currentLevel: null,
+  currentModuleIndex: 0,
+  completedModules: JSON.parse(localStorage.getItem('ai_mastery_progress') || '{}'),
+  lofiPlaying: false
+};
+
+function saveProgress() {
+  localStorage.setItem('ai_mastery_progress', JSON.stringify(state.completedModules));
+  updateProgressUI();
+}
+
+function getOverallProgress() {
+  let total = 0, done = 0;
+  Object.values(COURSE_CONTENT).forEach(level => {
+    total += level.modules.length;
+    level.modules.forEach(m => {
+      if (state.completedModules[m.id]) done++;
+    });
+  });
+  return total > 0 ? Math.round((done / total) * 100) : 0;
+}
+
+function updateProgressUI() {
+  const pct = getOverallProgress();
+  document.getElementById('progressText').textContent = pct + '%';
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+// ═══════════════════════════════════════════
+// AMBIENT BACKGROUND (soft animated gradients)
+// ═══════════════════════════════════════════
+const canvas = document.getElementById('ambient-bg');
+const ctx = canvas.getContext('2d');
+let animFrame;
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const blobs = [
+  { x: 0.3, y: 0.3, r: 300, color: 'rgba(212,133,106,0.08)', vx: 0.0002, vy: 0.0003, phase: 0 },
+  { x: 0.7, y: 0.6, r: 250, color: 'rgba(139,126,200,0.06)', vx: -0.0003, vy: 0.0002, phase: 2 },
+  { x: 0.5, y: 0.8, r: 350, color: 'rgba(91,168,140,0.05)', vx: 0.0001, vy: -0.0002, phase: 4 },
+];
+
+function animateAmbient(time) {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  blobs.forEach(b => {
+    const x = (b.x + Math.sin(time * b.vx + b.phase) * 0.1) * canvas.width;
+    const y = (b.y + Math.cos(time * b.vy + b.phase) * 0.1) * canvas.height;
+    const gradient = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+    gradient.addColorStop(0, b.color);
+    gradient.addColorStop(1, 'transparent');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  });
+  animFrame = requestAnimationFrame(animateAmbient);
+}
+animateAmbient(0);
+
+// ═══════════════════════════════════════════
+// LOFI BEAT ENGINE (Web Audio API)
+// ═══════════════════════════════════════════
+let audioCtx, lofiGain, lofiScheduler, noiseBuffer;
+const LOFI_BPM = 72;
+const STEP_TIME = 60 / LOFI_BPM / 4; // 16th note
+let lofiStep = 0, lofiBar = 0;
+let chordOscs = [], chordGains = [];
+
+// Chord progression: Cm - Ab - Eb - Bb  (one bar each)
+const CHORD_PROG = [
+  [130.81, 155.56, 196.00],   // Cm  (C3, Eb3, G3)
+  [103.83, 130.81, 155.56],   // Ab  (Ab2, C3, Eb3)
+  [155.56, 196.00, 233.08],   // Eb  (Eb3, G3, Bb3)
+  [116.54, 146.83, 174.61],   // Bb  (Bb2, D3, F3)
+];
+const BASS_ROOTS = [65.41, 51.91, 77.78, 58.27]; // C2, Ab1, Eb2, Bb1
+
+function makeNoiseBuffer() {
+  const len = audioCtx.sampleRate * 2;
+  noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const d = noiseBuffer.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+}
+
+function playKick(time, bus) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(150, time);
+  osc.frequency.exponentialRampToValueAtTime(40, time + 0.12);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.45, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.25);
+  osc.connect(g); g.connect(bus);
+  osc.start(time); osc.stop(time + 0.3);
+}
+
+function playHiHat(time, bus, vel) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const hp = audioCtx.createBiquadFilter();
+  hp.type = 'highpass'; hp.frequency.value = 7000;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.08 * vel, time);
+  g.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+  src.connect(hp); hp.connect(g); g.connect(bus);
+  src.start(time); src.stop(time + 0.06);
+}
+
+function playSnare(time, bus) {
+  // Noise body
+  const src = audioCtx.createBufferSource();
+  src.buffer = noiseBuffer;
+  const bp = audioCtx.createBiquadFilter();
+  bp.type = 'bandpass'; bp.frequency.value = 3000; bp.Q.value = 0.8;
+  const ng = audioCtx.createGain();
+  ng.gain.setValueAtTime(0.18, time);
+  ng.gain.exponentialRampToValueAtTime(0.001, time + 0.12);
+  src.connect(bp); bp.connect(ng); ng.connect(bus);
+  src.start(time); src.stop(time + 0.15);
+  // Tone snap
+  const osc = audioCtx.createOscillator();
+  osc.type = 'sine'; osc.frequency.value = 200;
+  const og = audioCtx.createGain();
+  og.gain.setValueAtTime(0.12, time);
+  og.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
+  osc.connect(og); og.connect(bus);
+  osc.start(time); osc.stop(time + 0.08);
+}
+
+function playBass(time, freq, bus) {
+  const osc = audioCtx.createOscillator();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, time);
+  const lp = audioCtx.createBiquadFilter();
+  lp.type = 'lowpass'; lp.frequency.value = 400;
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.22, time);
+  g.gain.exponentialRampToValueAtTime(0.05, time + STEP_TIME * 2.5);
+  g.gain.exponentialRampToValueAtTime(0.001, time + STEP_TIME * 3);
+  osc.connect(lp); lp.connect(g); g.connect(bus);
+  osc.start(time); osc.stop(time + STEP_TIME * 3.2);
+}
+
+function updateChords(bus) {
+  // Fade out old chords
+  chordGains.forEach(g => {
+    g.gain.setValueAtTime(g.gain.value, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+  });
+  setTimeout(() => { chordOscs.forEach(o => { try { o.stop(); } catch(e){} }); }, 400);
+  chordOscs = []; chordGains = [];
+  const freqs = CHORD_PROG[lofiBar % 4];
+  freqs.forEach((f, i) => {
+    // Two detuned oscillators per note for warmth
+    for (let d = -4; d <= 4; d += 8) {
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = f;
+      osc.detune.value = d + (Math.random() * 3 - 1.5);
+      const lp = audioCtx.createBiquadFilter();
+      lp.type = 'lowpass'; lp.frequency.value = 1200;
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+      g.gain.linearRampToValueAtTime(0.025, audioCtx.currentTime + 0.4);
+      osc.connect(lp); lp.connect(g); g.connect(bus);
+      osc.start();
+      chordOscs.push(osc);
+      chordGains.push(g);
+    }
+  });
+}
+
+function createLofiAudio() {
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  makeNoiseBuffer();
+
+  // Master chain: compressor → gain → destination
+  const compressor = audioCtx.createDynamicsCompressor();
+  compressor.threshold.value = -18; compressor.ratio.value = 4;
+  compressor.knee.value = 10;
+  lofiGain = audioCtx.createGain();
+  lofiGain.gain.value = 0.3;
+  // Lofi warmth filter
+  const warmth = audioCtx.createBiquadFilter();
+  warmth.type = 'lowpass'; warmth.frequency.value = 3200;
+  compressor.connect(warmth);
+  warmth.connect(lofiGain);
+  lofiGain.connect(audioCtx.destination);
+  const bus = compressor; // everything routes here
+
+  // Vinyl noise — constant
+  const vinyl = audioCtx.createBufferSource();
+  vinyl.buffer = noiseBuffer; vinyl.loop = true;
+  const vf = audioCtx.createBiquadFilter();
+  vf.type = 'bandpass'; vf.frequency.value = 600; vf.Q.value = 0.3;
+  const vg = audioCtx.createGain(); vg.gain.value = 0.018;
+  vinyl.connect(vf); vf.connect(vg); vg.connect(bus);
+  vinyl.start();
+
+  // Initial chords
+  lofiBar = 0; lofiStep = 0;
+  updateChords(bus);
+
+  // Sequencer — schedule ahead pattern
+  const scheduleAhead = 0.1; // seconds
+  let nextStepTime = audioCtx.currentTime + 0.05;
+
+  lofiScheduler = setInterval(() => {
+    while (nextStepTime < audioCtx.currentTime + scheduleAhead) {
+      const t = nextStepTime;
+      const s = lofiStep;
+      // Swing: delay off-beat 16ths slightly
+      const swing = (s % 2 === 1) ? 0.012 : 0;
+      const st = t + swing;
+
+      // Kick on 1 and 3 (steps 0, 8), ghost on 6 or 14 randomly
+      if (s === 0 || s === 8) playKick(st, bus);
+      else if ((s === 6 || s === 14) && Math.random() < 0.2) playKick(st, bus);
+
+      // Snare on 2 and 4 (steps 4, 12)
+      if (s === 4 || s === 12) playSnare(st, bus);
+
+      // Hi-hat on 8th notes with velocity variation + humanize
+      if (s % 2 === 0) {
+        const vel = (s % 4 === 0) ? 1.0 : 0.5 + Math.random() * 0.3;
+        const humanize = (Math.random() - 0.5) * 0.008;
+        playHiHat(st + humanize, bus, vel);
+      }
+
+      // Bass — syncopated pattern: steps 0, 3, 6, 10
+      const bassRoot = BASS_ROOTS[lofiBar % 4];
+      if (s === 0 || s === 3 || s === 6 || s === 10) {
+        playBass(st, bassRoot, bus);
+      }
+
+      // Advance step
+      lofiStep = (lofiStep + 1) % 16;
+      if (lofiStep === 0) {
+        lofiBar++;
+        updateChords(bus);
+      }
+      nextStepTime += STEP_TIME;
+    }
+  }, 25);
+}
+
+function toggleLofi() {
+  const toggle = document.getElementById('lofiToggle');
+  if (!state.lofiPlaying) {
+    if (!audioCtx) createLofiAudio();
+    else audioCtx.resume();
+    toggle.classList.add('playing');
+    state.lofiPlaying = true;
+  } else {
+    if (audioCtx) audioCtx.suspend();
+    toggle.classList.remove('playing');
+    state.lofiPlaying = false;
+  }
+}
+
+function setLofiVolume(val) {
+  if (lofiGain) {
+    lofiGain.gain.setValueAtTime(val / 100 * 0.6, audioCtx.currentTime);
+  }
+}
+
+// ═══════════════════════════════════════════
+// RENDER LEVELS GRID
+// ═══════════════════════════════════════════
+function renderLevelsGrid() {
+  const grid = document.getElementById('levelsGrid');
+  const levels = Object.values(COURSE_CONTENT);
+  grid.innerHTML = levels.map(level => {
+    const completed = level.modules.filter(m => state.completedModules[m.id]).length;
+    const total = level.modules.length;
+    const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+    const totalDuration = level.modules.reduce((acc, m) => {
+      const mins = parseInt(m.duration) || 0;
+      return acc + mins;
+    }, 0);
+    return `
+      <div class="level-card fade-in-up" style="--card-color: ${level.color}" onclick="showLevel('${level.id}')">
+        <div class="level-card-number">${String(level.level).padStart(2, '0')}</div>
+        <div class="level-card-icon">${level.icon}</div>
+        <div class="level-card-title">${level.title}</div>
+        <div class="level-card-subtitle">${level.subtitle}</div>
+        <div class="level-card-meta">
+          <span>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
+            ${totalDuration} min
+          </span>
+          <span>
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/></svg>
+            ${total} modules
+          </span>
+          <span>${completed}/${total} done</span>
+        </div>
+        <div class="level-card-progress">
+          <div class="level-card-progress-fill" style="width: ${pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  // Staggered fade-in
+  requestAnimationFrame(() => {
+    document.querySelectorAll('.level-card.fade-in-up').forEach((el, i) => {
+      setTimeout(() => el.classList.add('visible'), i * 100);
+    });
+  });
+}
+
+// ═══════════════════════════════════════════
+// SHOW / HIDE PAGES
+// ═══════════════════════════════════════════
+function showHome() {
+  document.getElementById('homePage').style.display = 'block';
+  document.getElementById('courseView').classList.remove('active');
+  state.currentPage = 'home';
+  state.currentLevel = null;
+  setActiveNav('home');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderLevelsGrid();
+}
+
+function showLevel(levelId) {
+  const level = COURSE_CONTENT[levelId];
+  if (!level) return;
+  state.currentLevel = levelId;
+  state.currentModuleIndex = 0;
+  state.currentPage = levelId;
+
+  document.getElementById('homePage').style.display = 'none';
+  const cv = document.getElementById('courseView');
+  cv.classList.add('active');
+  cv.scrollTop = 0;
+
+  // Header
+  const badge = document.getElementById('courseBadge');
+  badge.style.background = level.color + '15';
+  badge.style.color = level.color;
+  badge.textContent = `Level ${level.level}`;
+  document.getElementById('courseTitle').textContent = level.title;
+  document.getElementById('courseSubtitle').textContent = level.subtitle;
+
+  renderModuleSidebar(level);
+  renderModuleContent(level, 0);
+  setActiveNav(levelId);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showLevelByNav(levelId) {
+  showLevel(levelId);
+}
+
+function setActiveNav(page) {
+  document.querySelectorAll('.nav-link').forEach(l => {
+    l.classList.toggle('active', l.dataset.page === page);
+  });
+}
+
+function startLearning() {
+  // Find first incomplete level
+  const levels = Object.values(COURSE_CONTENT);
+  for (const level of levels) {
+    const allDone = level.modules.every(m => state.completedModules[m.id]);
+    if (!allDone) {
+      showLevel(level.id);
+      return;
+    }
+  }
+  showLevel('foundations');
+}
+
+// ═══════════════════════════════════════════
+// RENDER MODULE SIDEBAR
+// ═══════════════════════════════════════════
+function renderModuleSidebar(level) {
+  const list = document.getElementById('moduleList');
+  list.innerHTML = level.modules.map((mod, i) => `
+    <div class="module-item ${i === state.currentModuleIndex ? 'active' : ''}" onclick="selectModule(${i})" data-module-index="${i}">
+      <div style="display:flex; align-items:flex-start; gap:12px;">
+        <div class="module-item-check ${state.completedModules[mod.id] ? 'completed' : ''}">
+          ${state.completedModules[mod.id] ? '✓' : ''}
+        </div>
+        <div>
+          <div class="module-item-title">${mod.title}</div>
+          <div class="module-item-meta">
+            <span>${mod.duration}</span>
+            <span>${mod.sections.length} sections</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function selectModule(index) {
+  const level = COURSE_CONTENT[state.currentLevel];
+  if (!level) return;
+  state.currentModuleIndex = index;
+  renderModuleSidebar(level);
+  renderModuleContent(level, index);
+  document.getElementById('contentArea').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ═══════════════════════════════════════════
+// RENDER MODULE CONTENT
+// ═══════════════════════════════════════════
+function renderModuleContent(level, moduleIndex) {
+  const mod = level.modules[moduleIndex];
+  if (!mod) return;
+  const area = document.getElementById('contentArea');
+
+  let html = '';
+  mod.sections.forEach((section, si) => {
+    switch (section.type) {
+      case 'text':
+        html += `
+          <div class="content-section">
+            <div class="content-section-label">Lesson</div>
+            <div class="content-section-title">${section.title}</div>
+            <div class="content-body">${renderMarkdown(section.content)}</div>
+          </div>`;
+        break;
+
+      case 'key-concept':
+        html += `
+          <div class="content-section key-concept">
+            <div class="content-section-label">Key Concept</div>
+            <div class="content-section-title">${section.title}</div>
+            <div class="content-body">${renderMarkdown(section.content)}</div>
+          </div>`;
+        break;
+
+      case 'diagram':
+        html += `
+          <div class="content-section">
+            <div class="content-section-label">Visual</div>
+            <div class="content-section-title">${section.title}</div>
+            <div class="content-body">${renderMarkdown(section.content)}</div>
+          </div>`;
+        break;
+
+      case 'interactive':
+        if (section.widget === 'matching') {
+          html += renderMatchingWidget(section, si);
+        }
+        break;
+
+      case 'quiz':
+        html += renderQuiz(section, si);
+        break;
+    }
+  });
+
+  // Module navigation
+  const prevDisabled = moduleIndex === 0 ? 'disabled' : '';
+  const isLast = moduleIndex === level.modules.length - 1;
+  html += `
+    <div class="module-nav">
+      <button class="module-nav-btn" ${prevDisabled} onclick="selectModule(${moduleIndex - 1})">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+        Previous
+      </button>
+      <button class="module-nav-btn primary" onclick="completeAndNext(${moduleIndex})">
+        ${isLast ? 'Complete Level' : 'Mark Complete & Next'}
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>`;
+
+  area.innerHTML = html;
+}
+
+function completeAndNext(moduleIndex) {
+  const level = COURSE_CONTENT[state.currentLevel];
+  const mod = level.modules[moduleIndex];
+  state.completedModules[mod.id] = true;
+  saveProgress();
+
+  if (moduleIndex < level.modules.length - 1) {
+    selectModule(moduleIndex + 1);
+  } else {
+    // Level complete — go home
+    showHome();
+  }
+}
+
+// ═══════════════════════════════════════════
+// MARKDOWN-LIKE RENDERER
+// ═══════════════════════════════════════════
+function renderMarkdown(text) {
+  if (!text) return '';
+  let html = text
+    // Headers
+    .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+    .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+    // Bold
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    // Italic
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    // Inline code
+    .replace(/`(.+?)`/g, '<code>$1</code>')
+    // Lists
+    .replace(/^- (.+)$/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>')
+    // Paragraphs
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/\n(?!<)/g, '<br>');
+
+  // Wrap in paragraphs
+  html = '<p>' + html + '</p>';
+  // Clean up empty paragraphs
+  html = html.replace(/<p>\s*<\/p>/g, '');
+  // Wrap consecutive li elements in ul
+  html = html.replace(/(<li>.*?<\/li>(\s*<br>)?)+/gs, match => {
+    return '<ul>' + match.replace(/<br>/g, '') + '</ul>';
+  });
+
+  return html;
+}
+
+// ═══════════════════════════════════════════
+// QUIZ RENDERER
+// ═══════════════════════════════════════════
+function renderQuiz(section, sectionIndex) {
+  let html = `<div class="quiz-container content-section">
+    <div class="content-section-label">Quiz</div>
+    <div class="content-section-title">${section.title}</div>`;
+
+  section.questions.forEach((q, qi) => {
+    const qid = `q_${sectionIndex}_${qi}`;
+    html += `<div class="quiz-question" id="${qid}">
+      <div class="quiz-q-number">Question ${qi + 1} of ${section.questions.length}</div>
+      <div class="quiz-q-text">${q.q}</div>
+      <div class="quiz-options">`;
+
+    const letters = ['A', 'B', 'C', 'D'];
+    q.options.forEach((opt, oi) => {
+      html += `<div class="quiz-option" data-qid="${qid}" data-correct="${q.correct}" data-index="${oi}" onclick="handleQuizAnswer(this)">
+        <div class="quiz-option-letter">${letters[oi]}</div>
+        <span>${opt}</span>
+      </div>`;
+    });
+
+    html += `</div>
+      <div class="quiz-explanation" id="${qid}_exp">${q.explanation}</div>
+    </div>`;
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function handleQuizAnswer(el) {
+  const qid = el.dataset.qid;
+  const correct = parseInt(el.dataset.correct);
+  const chosen = parseInt(el.dataset.index);
+
+  // Disable all options
+  document.querySelectorAll(`[data-qid="${qid}"]`).forEach(opt => {
+    opt.classList.add('disabled');
+    if (parseInt(opt.dataset.index) === correct) {
+      opt.classList.add('correct');
+    }
+  });
+
+  if (chosen !== correct) {
+    el.classList.add('incorrect');
+  }
+
+  // Show explanation
+  document.getElementById(qid + '_exp').classList.add('show');
+}
+
+// ═══════════════════════════════════════════
+// MATCHING WIDGET
+// ═══════════════════════════════════════════
+function renderMatchingWidget(section, sectionIndex) {
+  const pairs = section.pairs;
+  const leftItems = pairs.map((p, i) => ({ text: p.left, index: i }));
+  const rightItems = pairs.map((p, i) => ({ text: p.right, index: i }));
+  // Shuffle right side
+  for (let i = rightItems.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rightItems[i], rightItems[j]] = [rightItems[j], rightItems[i]];
+  }
+
+  const wid = `match_${sectionIndex}`;
+  let html = `<div class="content-section">
+    <div class="content-section-label">Interactive</div>
+    <div class="content-section-title">${section.title}</div>
+    <p style="font-size:14px; color:var(--text-secondary); margin-bottom:20px;">Click an item on the left, then its match on the right.</p>
+    <div class="matching-widget" id="${wid}">
+      <div>
+        <div class="matching-col-title">Item</div>
+        ${leftItems.map(l => `<div class="matching-item" data-side="left" data-index="${l.index}" data-wid="${wid}" onclick="handleMatch(this)">${l.text}</div>`).join('')}
+      </div>
+      <div>
+        <div class="matching-col-title">Match</div>
+        ${rightItems.map(r => `<div class="matching-item" data-side="right" data-index="${r.index}" data-wid="${wid}" onclick="handleMatch(this)">${r.text}</div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+  return html;
+}
+
+let matchState = { selected: null };
+
+function handleMatch(el) {
+  if (el.classList.contains('matched')) return;
+  const wid = el.dataset.wid;
+  const side = el.dataset.side;
+  const index = parseInt(el.dataset.index);
+
+  if (!matchState.selected) {
+    // First selection
+    el.classList.add('selected');
+    matchState.selected = { side, index, el };
+  } else if (matchState.selected.side === side) {
+    // Same side — switch selection
+    matchState.selected.el.classList.remove('selected');
+    el.classList.add('selected');
+    matchState.selected = { side, index, el };
+  } else {
+    // Different side — check match
+    if (matchState.selected.index === index) {
+      // Correct match!
+      el.classList.add('matched');
+      matchState.selected.el.classList.remove('selected');
+      matchState.selected.el.classList.add('matched');
+    } else {
+      // Wrong match
+      el.style.borderColor = '#C75F5F';
+      matchState.selected.el.classList.remove('selected');
+      setTimeout(() => { el.style.borderColor = ''; }, 800);
+    }
+    matchState.selected = null;
+  }
+}
+
+// ═══════════════════════════════════════════
+// NAV SCROLL BEHAVIOR
+// ═══════════════════════════════════════════
+window.addEventListener('scroll', () => {
+  const nav = document.getElementById('mainNav');
+  nav.classList.toggle('scrolled', window.scrollY > 20);
+
+  // Scroll progress
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const scrollPct = docHeight > 0 ? (window.scrollY / docHeight) * 100 : 0;
+  document.getElementById('scrollProgress').style.width = scrollPct + '%';
+});
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+renderLevelsGrid();
+updateProgressUI();
+
+// ═══════════════════════════════════════════
+// PROMPT LAB — POOL-BASED SYSTEM
+// ═══════════════════════════════════════════
+const plState = {
+  currentIdx: 0,
+  hintVisible: false,
+  personalBests: JSON.parse(localStorage.getItem('pl_bests') || '{}'),
+  activeChallenge: null,
+};
+
+const RANKS = [
+  { min: 0,  max: 24,  name: 'Novice',      sub: 'Keep practicing — prompting is a skill.',   color: '#A89E94' },
+  { min: 25, max: 44,  name: 'Apprentice',   sub: 'Good start. You are getting the basics.',   color: '#8B7EC8' },
+  { min: 45, max: 64,  name: 'Practitioner', sub: 'Solid instincts. Room to sharpen.',         color: '#5BA88C' },
+  { min: 65, max: 79,  name: 'Skilled',      sub: 'Strong technique across multiple signals.', color: '#C9A23D' },
+  { min: 80, max: 92,  name: 'Expert',       sub: 'Near-mastery. Almost nothing was missed.',  color: '#D4856A' },
+  { min: 93, max: 100, name: 'Master',       sub: 'Flawless. You think like a prompt engineer.',color: '#B84DA0' },
+];
+
+function getRank(score) {
+  return RANKS.find(r => score >= r.min && score <= r.max) || RANKS[0];
+}
+
+function showPromptLab() {
+  document.getElementById('homePage').style.display = 'none';
+  document.getElementById('courseView').classList.remove('active');
+  document.getElementById('promptLabPage').classList.add('active');
+  setActiveNav('promptLab');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  renderPlChallengePills();
+  loadCategoryChallenge(plState.currentIdx);
+  renderPlPbStrip();
+}
+
+function renderPlChallengePills() {
+  const row = document.getElementById('plChallengeRow');
+  row.innerHTML = POOL_CATEGORIES.map((cat, i) => {
+    const pool = PROMPT_POOLS[cat.key];
+    const anyBest = pool.some(v => plState.personalBests[v.id]);
+    const isActive = i === plState.currentIdx;
+    let cls = 'pl-challenge-pill';
+    if (anyBest) cls += ' solved';
+    if (isActive) cls += ' active';
+    return '<button class="' + cls + '" onclick="switchCategory(' + i + ')">' + (i+1) + '. ' + cat.label + (anyBest ? ' \u2713' : '') + '</button>';
+  }).join('');
+}
+
+function switchCategory(idx) {
+  plState.currentIdx = idx;
+  renderPlChallengePills();
+  loadCategoryChallenge(idx);
+}
+
+function loadCategoryChallenge(idx) {
+  var cat = POOL_CATEGORIES[idx];
+  if (!cat) return;
+  var challenge = pickRandom(cat.key);
+  plState.activeChallenge = challenge;
+  plState.hintVisible = false;
+
+  document.getElementById('plChallengeTitle').textContent = challenge.title;
+  document.getElementById('plChallengeDesc').textContent = challenge.desc;
+  document.getElementById('plOutputBox').textContent = challenge.output;
+  document.getElementById('plHintBox').classList.remove('show');
+  document.getElementById('plHintBox').textContent = challenge.hint;
+
+  document.getElementById('plConceptTags').innerHTML = challenge.concepts.map(function(t) {
+    return '<span class="pl-concept-tag">' + t + '</span>';
+  }).join('');
+
+  var ta = document.getElementById('plTextarea');
+  ta.value = '';
+  document.getElementById('plCharCount').textContent = '0 chars';
+  document.getElementById('plResults').classList.remove('show');
+  document.getElementById('plInputPanel').style.display = 'block';
+  document.getElementById('plSubmitBtn').disabled = true;
+}
+
+function renderPlPbStrip() {
+  var strip = document.getElementById('plPbStrip');
+  var entries = Object.entries(plState.personalBests);
+  if (entries.length === 0) { strip.innerHTML = ''; return; }
+  var html = '<span style="font-size:12px;color:var(--text-muted);padding:7px 0">Personal bests:</span>';
+  entries.forEach(function(entry) {
+    var id = entry[0], score = entry[1];
+    var name = id;
+    Object.values(PROMPT_POOLS).forEach(function(pool) {
+      var found = pool.find(function(v) { return v.id === id; });
+      if (found) name = found.title;
+    });
+    var rank = getRank(score);
+    html += '<div class="pl-pb-item">' + name + ' <span class="pl-pb-score" style="color:' + rank.color + '">' + score + '</span></div>';
+  });
+  strip.innerHTML = html;
+}
+
+function onPromptInput(ta) {
+  document.getElementById('plCharCount').textContent = ta.value.length + ' chars';
+  document.getElementById('plSubmitBtn').disabled = ta.value.trim().length < 10;
+}
+
+function toggleHint() {
+  plState.hintVisible = !plState.hintVisible;
+  document.getElementById('plHintBox').classList.toggle('show', plState.hintVisible);
+}
+
+function scorePrompt() {
+  var prompt = document.getElementById('plTextarea').value.trim();
+  if (!prompt) return;
+  var c = plState.activeChallenge;
+  if (!c) return;
+
+  var total = 0;
+  var breakdown = c.scoring.map(function(criterion) {
+    var hit = criterion.check(prompt);
+    if (hit) total += criterion.pts;
+    return Object.assign({}, criterion, { hit: hit });
+  });
+  total = Math.min(total, 100);
+
+  var prev = plState.personalBests[c.id] || 0;
+  if (total > prev) {
+    plState.personalBests[c.id] = total;
+    localStorage.setItem('pl_bests', JSON.stringify(plState.personalBests));
+  }
+
+  var rank = getRank(total);
+  var circ = 239;
+  var offset = circ - (total / 100) * circ;
+  var ring = document.getElementById('plScoreRing');
+  ring.style.stroke = rank.color;
+  ring.style.strokeDashoffset = circ;
+  setTimeout(function() { ring.style.strokeDashoffset = offset; }, 50);
+
+  var scoreEl = document.getElementById('plScoreVal');
+  var current = 0;
+  var step = Math.ceil(total / 40);
+  var counter = setInterval(function() {
+    current = Math.min(current + step, total);
+    scoreEl.textContent = current;
+    if (current >= total) clearInterval(counter);
+  }, 25);
+
+  document.getElementById('plRankName').textContent = rank.name;
+  document.getElementById('plRankName').style.color = rank.color;
+  document.getElementById('plRankSub').textContent = rank.sub;
+  var bar = document.getElementById('plScoreBar');
+  bar.style.background = rank.color;
+  bar.style.width = '0%';
+  setTimeout(function() { bar.style.width = total + '%'; }, 100);
+
+  document.getElementById('plBreakdown').innerHTML = breakdown.map(function(b) {
+    return '<div class="pl-breakdown-item ' + (b.hit ? 'hit' : 'miss') + '"><div class="pl-breakdown-label"><div class="pl-breakdown-dot" style="background:' + b.color + '"></div>' + b.label + '</div><div class="pl-breakdown-pts">' + (b.hit ? '+' + b.pts : '-' + b.pts) + '</div></div>';
+  }).join('');
+
+  var hits = breakdown.filter(function(b) { return b.hit; });
+  var misses = breakdown.filter(function(b) { return !b.hit; });
+  var feedbackHtml = '';
+  hits.forEach(function(b) {
+    feedbackHtml += '<div class="pl-feedback-item"><span class="pl-feedback-icon">&#10003;</span><span><strong>' + b.label + ':</strong> You included this signal — good instinct.</span></div>';
+  });
+  misses.forEach(function(b) {
+    feedbackHtml += '<div class="pl-feedback-item"><span class="pl-feedback-icon">&#128161;</span><span><strong>' + b.label + ':</strong> Missing. Adding this would guide the AI more precisely.</span></div>';
+  });
+  document.getElementById('plFeedback').innerHTML = feedbackHtml;
+  document.getElementById('plIdealPrompt').textContent = c.idealPrompt;
+
+  var isLast = plState.currentIdx === POOL_CATEGORIES.length - 1;
+  var nextBtn = document.getElementById('plNextBtn');
+  nextBtn.textContent = isLast ? 'Shuffle & Replay' : 'Next Category';
+  nextBtn.disabled = false;
+
+  document.getElementById('plInputPanel').style.display = 'none';
+  document.getElementById('plResults').classList.add('show');
+  renderPlChallengePills();
+  renderPlPbStrip();
+}
+
+function retryChallenge() {
+  loadCategoryChallenge(plState.currentIdx);
+  document.getElementById('plResults').classList.remove('show');
+}
+
+function nextChallenge() {
+  if (plState.currentIdx < POOL_CATEGORIES.length - 1) {
+    plState.currentIdx++;
+  } else {
+    plState.currentIdx = 0;
+  }
+  renderPlChallengePills();
+  loadCategoryChallenge(plState.currentIdx);
+  document.getElementById('plResults').classList.remove('show');
+  document.getElementById('plInputPanel').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+renderLevelsGrid();
+updateProgressUI();
+</script>
+</body>
+</html>
